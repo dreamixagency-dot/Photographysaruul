@@ -249,8 +249,8 @@
 
                         <div class="grid grid-cols-3 gap-2">
                             <button onclick="toggleLightMap('key')" id="l-btn-key" class="py-1.5 bg-amber-600 text-white rounded-lg text-[10px] font-bold">Key Light</button>
-                            <button onclick="toggleLightMap('fill')" id="l-btn-fill" class="py-1.5 bg-gray-850 text-gray-400 rounded-lg text-[10px] font-bold">Fill Light</button>
-                            <button onclick="toggleLightMap('back')" id="l-btn-back" class="py-1.5 bg-gray-850 text-gray-400 rounded-lg text-[10px] font-bold">Back Light</button>
+                            <button onclick="toggleLightMap('fill')" id="l-btn-fill" class="py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold">Fill Light</button>
+                            <button onclick="toggleLightMap('back')" id="l-btn-back" class="py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold">Back Light</button>
                         </div>
                     </div>
                 </div>
@@ -293,7 +293,7 @@
                     <h3 class="text-lg font-bold text-white">Суралцаж дууссан бол өөрийгөө сориорой!</h3>
                     <p class="text-xs text-indigo-200">Дээрх гэрэл зургийн физик ба фокусын онолын мэдлэгээ шалгаад +500 XP авцгаая.</p>
                 </div>
-                <button onclick="switchSection('quiz')" class="py-3 px-6 bg-white hover:bg-gray-150 text-indigo-950 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-lg shrink-0">
+                <button onclick="switchSection('quiz')" class="py-3 px-6 bg-white hover:bg-gray-200 text-indigo-950 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-lg shrink-0">
                     <span>ШАЛГАЛТ ЭХЛЭХ</span>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-950"></i>
                 </button>
@@ -312,7 +312,7 @@
                     <span id="quiz-accumulated-xp" class="text-emerald-400 font-bold">Олсон оноо: 0 XP</span>
                 </div>
                 <div class="w-full bg-gray-900 h-2 rounded-full overflow-hidden">
-                    <div id="quiz-progress-bar" class="bg-indigo-500 h-full transition-all duration-350" style="width: 20%"></div>
+                    <div id="quiz-progress-bar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 20%"></div>
                 </div>
 
                 <div class="space-y-4">
@@ -502,8 +502,21 @@
     </div>
 
     <script>
+        // Дүрсийг аюулгүй ачаалах туслах функц.
+        // Хэрэв Lucide CDN ачаалагдаагүй бол алдаа гаргахгүйгээр алгасна
+        // (ингэснээр иконын алдаанаас болж бүх програм унтрахаас сэргийлнэ).
+        function renderIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn('Lucide icons ачаалагдсангүй:', e);
+            }
+        }
+
         // Дүрснүүдийг ачааллах
-        lucide.createIcons();
+        renderIcons();
 
         // СЕКЦ СОЛИХ ЛОГИК
         function switchSection(sectName) {
@@ -529,7 +542,8 @@
         function changeLearnAperture() {
             const idx = parseInt(document.getElementById('learn-ap-slider').value);
             const apValues = ["f/1.4", "f/2.8", "f/5.6", "f/11", "f/16"];
-            const dofStates =",
+            const dofStates = [
+                "Маш нимгэн (Хөрөг зурагт төгс)",
                 "Нимгэн (Объект тод, ар тал зөөлөн)",
                 "Дундаж (Олон хүмүүст тохиромжтой)",
                 "Гүн (Ландшафт зураг авахад тохиромжтой)",
@@ -560,9 +574,10 @@
         function changeLearnShutter() {
             const idx = parseInt(document.getElementById('learn-shutter-slider').value);
             const speeds = ["1/2s", "1/125s", "1/2000s"];
-            const blurStates =",
+            const blurStates = [
+                "Бүрэлзсэн (Motion Blur)",
                 "Ердийн (Хүний алхааг тод авна)",
-                "Царцаасан (Хурдан хөдөлгөөнийг тод барина) [2]"
+                "Царцаасан (Хурдан хөдөлгөөнийг тод барина)"
             ];
 
             document.getElementById('shutter-speed-val').innerText = speeds[idx];
@@ -643,7 +658,7 @@
         // 4. Гурван цэгийн гэрэлтүүлгийн зураглал
         let activeLights = { key: true, fill: false, back: false };
         function toggleLightMap(lightName) {
-            activeLights[lightName] =!activeLights[lightName];
+            activeLights[lightName] = !activeLights[lightName];
             
             const btn = document.getElementById(`l-btn-${lightName}`);
             const beam = document.getElementById(`map-${lightName}-beam`);
@@ -652,16 +667,16 @@
                 btn.className = `py-1.5 rounded-lg text-[10px] font-bold ${lightName === 'key'? 'bg-amber-600 text-white' : lightName === 'fill'? 'bg-indigo-600 text-white' : 'bg-rose-600 text-white'}`;
                 beam.classList.remove('hidden');
             } else {
-                btn.className = "py-1.5 bg-gray-850 text-gray-400 rounded-lg text-[10px] font-bold";
+                btn.className = "py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold";
                 beam.classList.add('hidden');
             }
 
             // Нийт статусыг хэвлэх
             const statusVal = document.getElementById('lighting-status-val');
-            let actives =;
-            if (activeLights.key) actives.push("Зурах (Key) [5]");
-            if (activeLights.fill) actives.push("Дүүргэх (Fill) [5]");
-            if (activeLights.back) actives.push("Контур (Back) [5]");
+            let actives = [];
+            if (activeLights.key) actives.push("Зурах (Key)");
+            if (activeLights.fill) actives.push("Дүүргэх (Fill)");
+            if (activeLights.back) actives.push("Контур (Back)");
             statusVal.innerText = actives.length > 0? actives.join(" + ") : "Харанхуй байна";
         }
 
@@ -669,20 +684,40 @@
         // ==========================================
         // ШАЛГАЛТ (QUIZ) СИСТЕМИЙН ЛОГИК
         // ==========================================
-        
-        const quizQuestions =,
+
+        // Шалгалтын төлөвийн хувьсагчид (өмнө нь зарлагдаагүй байсныг нэмж зарлав)
+        let currentQuestionIdx = 0;
+        let playerXP = 0;
+        let isAnswerSelected = false;
+
+        const quizQuestions = [
+            {
+                question: "Нисэж буй шувуу эсвэл хурдтай гүйж буй тамирчин зэрэг тасралтгүй хөдөлж буй объектыг хурц тод авахын тулд фокусын аль горимыг сонгох нь зөв вэ?",
+                choices: [
+                    { text: "AF-S (Single) — нэг удаа фокуслаад цоожилно", correct: false },
+                    { text: "AF-C (Continuous) — хөдөлгөөнийг тасралтгүй дагана", correct: true },
+                    { text: "MF (Manual) — гараар фокусаа эргүүлж тааруулна", correct: false }
+                ],
                 explanation: "Зөв хариулт бол AF-C юм. Хөдөлж буй объектын зай тасралтгүй өөрчлөгддөг тул камер шалгагчийг дарах хугацаанд фокусыг байнга дагаж тохируулах шаардлагатай.",
                 xp: 100
             },
             {
-                question: "Оптик физикийн хуулиар, линзний диафрагмын f-тоо ($F$) нь дараах хоёр хэмжигдэхүүний аль харьцаагаар тодорхойлогддог вэ?",
-                choices:,
-                explanation: "Зөв хариулт: Диафрагмын тоог $F = \\frac{f}{D}$ гэж тодорхойлно. f-тоо томрох тусам дурангийн нүхний диаметр жижигсэж, бага гэрэл нэвтрүүлнэ.",
+                question: "Оптик физикийн хуулиар, линзний диафрагмын f-тоо (F) нь дараах хоёр хэмжигдэхүүний аль харьцаагаар тодорхойлогддог вэ?",
+                choices: [
+                    { text: "Дурангийн голч уртыг (f) нүхний диаметрт (D) харьцуулсан: F = f / D", correct: true },
+                    { text: "Сенсорын талбайг гэрлийн хурдад харьцуулсан харьцаа", correct: false },
+                    { text: "Хөшигний хурдыг ISO мэдрэмжид харьцуулсан харьцаа", correct: false }
+                ],
+                explanation: "Зөв хариулт: Диафрагмын тоог F = f / D гэж тодорхойлно. f-тоо томрох тусам дурангийн нүхний диаметр жижигсэж, бага гэрэл нэвтрүүлнэ.",
                 xp: 150
             },
             {
                 question: "Хэт харанхуй, манантай эсвэл нэгэн төрлийн өнгөтэй контраст багатай орчинд автомат фокус (AF) ажиллахгүй төөрвөл ямар арга хэмжээ авах вэ?",
-                choices:,
+                choices: [
+                    { text: "ISO-г хамгийн дээд хэмжээ хүртэл өсгөнө", correct: false },
+                    { text: "MF (Гар фокус) руу шилжиж, фокусыг гараар тааруулна", correct: true },
+                    { text: "Диафрагмыг f/22 хүртэл хааж тавина", correct: false }
+                ],
                 explanation: "Зөв хариулт: Контрастгүй эсвэл гэрэл багатай нөхцөлд автомат фокусын датчикууд ажиллахаа больдог. Энэ үед MF (Manual Focus) ашиглан гараар фокусыг тааруулах хэрэгтэй.",
                 xp: 150
             },
@@ -740,7 +775,7 @@
             // Тайлбарыг нуух
             document.getElementById('quiz-explanation-box').classList.add('hidden');
             
-            lucide.createIcons();
+            renderIcons();
         }
 
         function selectQuizAnswer(selectedBtn, isCorrect, explanationText, questionXp) {
@@ -782,7 +817,7 @@
             nextBtn.disabled = false;
             nextBtn.className = "py-3 px-6 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer";
 
-            lucide.createIcons();
+            renderIcons();
         }
 
         function handleQuizNext() {
@@ -821,7 +856,7 @@
         let isSimGridVisible = false;
 
         const simApertures = ["f/1.4", "f/2.8", "f/4.0", "f/8.0", "f/11", "f/16"];
-        const focusDistLabels =;
+        const focusDistLabels = ["Урд тал (Subject)", "Гол хэсэг", "Арын фон (Infinity)"];
         
         function setFocusMode(mode) {
             simFocusMode = mode;
@@ -843,7 +878,7 @@
         }
 
         function togglePeaking() {
-            simFocusPeaking =!simFocusPeaking;
+            simFocusPeaking = !simFocusPeaking;
             const btn = document.getElementById('peaking-toggle-btn');
             if (simFocusPeaking) {
                 btn.className = "py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 rounded-xl text-xs flex items-center justify-center gap-2 text-white transition font-medium";
@@ -867,7 +902,7 @@
         }
 
         function toggleGrid() {
-            isSimGridVisible =!isSimGridVisible;
+            isSimGridVisible = !isSimGridVisible;
             document.getElementById('grid-lines').style.opacity = isSimGridVisible? "1" : "0";
         }
 
@@ -879,7 +914,7 @@
             document.getElementById('label-aperture').innerText = simApertures[apIdx];
             document.getElementById('meter-aperture').innerText = simApertures[apIdx];
 
-            document.getElementById('label-focus-dist').innerText = focusDistLabels;
+            document.getElementById('label-focus-dist').innerText = focusDistLabels[focusDist];
 
             // 1. БҮРЭЛЗЭЛТ БА БОКЕ-ИЙН ОПТИК ТООЦООЛОЛ (DOF)
             const portrait = document.getElementById('subject-portrait');
