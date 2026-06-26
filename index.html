@@ -1,6 +1,1023 @@
 <!DOCTYPE html>
 <html lang="mn">
+<head><!DOCTYPE html>
+<html lang="mn">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoVerse Academy - Интерактив Оптик & Фокус Сургалтын Систем</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #060913;
+            color: #f3f4f6;
+        }
+        h1, h2, h3,.heading-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+       .peaking-active {
+            outline: 3px dashed #10b981!important;
+            outline-offset: 4px;
+            box-shadow: 0 0 20px #10b981!important;
+        }
+       .bokeh-dot {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4);
+            filter: blur(8px);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+        /* Анимейшн класс */
+        @keyframes flyAround {
+            0% { transform: translate(0px, 0px) rotate(0deg); }
+            25% { transform: translate(120px, -30px) rotate(15deg); }
+            50% { transform: translate(180px, 40px) rotate(-10deg); }
+            75% { transform: translate(60px, 80px) rotate(5deg); }
+            100% { transform: translate(0px, 0px) rotate(0deg); }
+        }
+       .animate-butterfly {
+            animation: flyAround 8s infinite ease-in-out;
+        }
+        @keyframes rollBall {
+            0% { left: 0%; opacity: 1; }
+            90% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+       .animate-roll {
+            animation: rollBall 1.5s forwards linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <header class="border-b border-gray-800 bg-gray-950/95 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-600 rounded-xl text-white shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="scan-eye" class="w-8 h-8 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                        PhotoVerse Academy <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full font-sans font-medium">Оптик & Фокус v2.5</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Гэрэл зургийн онолуудыг хараад шууд ойлгох интерактив дүрслэлээр суралцаарай!</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="bg-gray-900 border border-gray-800 px-4 py-2 rounded-xl flex items-center gap-3">
+                    <i data-lucide="award" class="text-yellow-500 w-5 h-5"></i>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Онолын Түвшин</div>
+                        <div id="player-score" class="text-sm font-bold text-white">0 XP</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-6 mt-6">
+        <div class="bg-gray-950 p-1.5 rounded-2xl border border-gray-800 grid grid-cols-3 gap-2">
+            <button id="nav-learn" onclick="switchSection('learn')" class="py-3 px-4 text-xs md:text-sm font-bold rounded-xl transition-all text-white bg-indigo-600 shadow-md">
+                <span class="flex items-center justify-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i>1. ХАРАХ-СУРАЛЦАХ ОНОЛ</span>
+            </button>
+            <button id="nav-quiz" onclick="switchSection('quiz')" class="py-3 px-4 text-xs md:text-sm font-bold rounded-xl transition-all text-gray-400 hover:text-white hover:bg-gray-900">
+                <span class="flex items-center justify-center gap-2"><i data-lucide="help-circle" class="w-4 h-4"></i>2. ШАЛГАЛТ (QUIZ)</span>
+            </button>
+            <button id="nav-sim" onclick="switchSection('sim')" class="py-3 px-4 text-xs md:text-sm font-bold rounded-xl transition-all text-gray-400 hover:text-white hover:bg-gray-900">
+                <span class="flex items-center justify-center gap-2"><i data-lucide="sliders" class="w-4 h-4"></i>3. БОДИТ СИМУЛЯТОР</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-6">
+        
+        <section id="section-learn" class="space-y-8">
+            <div class="border-b border-gray-800 pb-4">
+                <h2 class="text-xl font-bold text-white">Интерактив Онолын Боловсролын Самбар</h2>
+                <p class="text-sm text-gray-400 mt-1">Онол бүрийг зөвхөн унших биш, хулганаар удирдаж нөлөөг бодитоор харж ойлгоорой.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <div class="bg-gray-950 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="p-2.5 bg-indigo-500/10 text-indigo-400 rounded-xl"><i data-lucide="aperture" class="w-6 h-6"></i></span>
+                            <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">Оптик ба Физик</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Диафрагм ба Тод байдлын талбар (DOF)</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            Линзний дурангийн онгойх хэмжээг Диафрагм гэнэ. Онгойлт томоор нээлттэй байх тусам гэрлийн хуйлрах огтлолцол богиносч, хурц тод дүрслэгдэх гүн буюу DOF нь маш нимгэн болж арын фон гоёмсог бүрэлзэнэ.
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 space-y-4">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span>Дурангийн хэмжээ: <span id="optics-ap-val" class="text-indigo-400 font-bold">f/1.4</span></span>
+                            <span>ГРИП (DOF): <span id="optics-dof-val" class="text-emerald-400 font-bold">Маш нимгэн (Portrait)</span></span>
+                        </div>
+                        <div class="relative h-28 bg-black/50 rounded-lg flex items-center justify-center overflow-hidden border border-white/5">
+                            <svg class="w-full h-full" viewBox="0 0 400 100">
+                                <path id="light-ray-top" d="M 10,20 L 120,20 L 200,50 L 390,80" fill="none" stroke="rgba(249, 115, 22, 0.4)" stroke-width="2" />
+                                <path id="light-ray-bottom" d="M 10,80 L 120,80 L 200,50 L 390,20" fill="none" stroke="rgba(249, 115, 22, 0.4)" stroke-width="2" />
+                                <rect x="110" y="10" width="20" height="80" rx="4" fill="rgba(148, 163, 184, 0.2)" stroke="rgba(148, 163, 184, 0.5)"/>
+                                <line id="blade-top" x1="120" y1="10" x2="120" y2="30" stroke="#f43f5e" stroke-width="6" stroke-linecap="round" />
+                                <line id="blade-bottom" x1="120" y1="90" x2="120" y2="70" stroke="#f43f5e" stroke-width="6" stroke-linecap="round" />
+                                <circle cx="200" cy="50" r="5" fill="#10b981" />
+                                <text x="210" y="55" fill="#10b981" font-size="10" font-family="monospace">Focus Point</text>
+                                <line x1="320" y1="10" x2="320" y2="90" stroke="#475569" stroke-width="2" stroke-dasharray="3 3" />
+                                <text x="325" y="25" fill="#94a3b8" font-size="8" font-family="monospace">Sensor</text>
+                            </svg>
+                        </div>
+                        <input type="range" id="learn-ap-slider" min="0" max="4" step="1" value="0" class="w-full cursor-pointer" oninput="changeLearnAperture()">
+                        <div class="flex justify-between text-[10px] text-gray-500">
+                            <span>f/1.4 (Нээлттэй)</span>
+                            <span>f/2.8</span>
+                            <span>f/5.6</span>
+                            <span>f/11</span>
+                            <span>f/16 (Хаалттай)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl"><i data-lucide="timer" class="w-6 h-6"></i></span>
+                            <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">Хугацаа ба Хөдөлгөөн</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Хөшигний хурд ба Хөдөлгөөн</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            Хөшиг нээлттэй байх хугацааг Хөшигний хурд гэнэ. Удаан байх тусам гэрэл их орно, гэвч хөдөлгөөн бүрэлзэнэ (Motion Blur). Хурдан байх тусам хурдтай объектууд тов тод, царцсан мэт гарна.[1, 2, 10]
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 space-y-4">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span>Хурд: <span id="shutter-speed-val" class="text-emerald-400 font-bold">1/2s (Удаан)</span></span>
+                            <span>Үр дүн: <span id="shutter-blur-val" class="text-red-400 font-bold">Бүрэлзсэн (Motion Blur)</span></span>
+                        </div>
+                        
+                        <div class="relative h-24 bg-black/60 rounded-lg flex items-center overflow-hidden border border-white/5">
+                            <div id="shutter-ball" class="absolute left-4 w-8 h-8 rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold text-white shadow-lg shadow-emerald-500/20">
+                                Ball
+                            </div>
+                            <div id="shutter-streak" class="absolute left-4 h-8 bg-emerald-500/20 rounded-full hidden"></div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button onclick="triggerShutterExperiment()" class="w-1/3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i data-lucide="play" class="w-3 h-3"></i> Турших
+                            </button>
+                            <div class="w-2/3 flex flex-col justify-center">
+                                <input type="range" id="learn-shutter-slider" min="0" max="2" step="1" value="0" class="w-full cursor-pointer" oninput="changeLearnShutter()">
+                                <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                                    <span>1/2s (Удаан)</span>
+                                    <span>1/125s</span>
+                                    <span>1/2000s (Хурдан)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl"><i data-lucide="refresh-cw" class="w-6 h-6"></i></span>
+                            <span class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">Ухаалаг Систем</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Фокусын технологи: AF-S vs AF-C</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            <strong>AF-S</strong> горим нь хөдөлгөөнгүй объектыг нэг удаа фокуслаад цоожилдог. Харин <strong>AF-C</strong> нь нисэж буй шувуу, спортын тамирчин зэрэг хөдөлж буй биетийн зайг байнга мөрдөж фокусыг тасралтгүй засаж байдаг.
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 space-y-4">
+                        <div class="grid grid-cols-3 gap-2 bg-black/40 p-1 rounded-lg">
+                            <button onclick="setLearnFocusMode('afs')" id="l-fmode-afs" class="py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white">AF-S (Single)</button>
+                            <button onclick="setLearnFocusMode('afc')" id="l-fmode-afc" class="py-1.5 text-xs font-bold rounded-md text-gray-400">AF-C (Cont.)</button>
+                            <button onclick="setLearnFocusMode('mf')" id="l-fmode-mf" class="py-1.5 text-xs font-bold rounded-md text-gray-400">MF (Гар)</button>
+                        </div>
+
+                        <div class="relative h-28 bg-black/60 rounded-lg overflow-hidden border border-white/5">
+                            <div id="af-target-dot" class="absolute top-1/3 left-10 w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center text-[8px] text-black font-bold animate-butterfly">
+                                🦋
+                            </div>
+                            <div id="af-tracking-box" class="absolute w-10 h-10 border-2 border-emerald-500 flex items-center justify-center" style="transition: all 0.1s ease;">
+                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                            </div>
+                        </div>
+                        <p id="af-mode-theory-text" class="text-[11px] text-gray-500 leading-relaxed font-sans">
+                            AF-S горим: Эрвээхийг анх зогсож байхад фокусласан тул ногоон хайрцаг байрандаа үлдэнэ. Хэрэв эрвээхий нисвэл фокус алдагдана.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="p-2.5 bg-rose-500/10 text-rose-400 rounded-xl"><i data-lucide="sun" class="w-6 h-6"></i></span>
+                            <span class="text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-full">Эзлэхүүн ба Сүүдэр</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Студийн Гурван Цэгийн Гэрэлтүүлэг</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            Портрет зургийн хэмжээсийг хавтгай бус 3D мэт гаргахад Зурах (Key), Дүүргэх (Fill), болон Контур (Rim) гэсэн 3 гэрлийг ашиглан объектыг арын фоноос тусгаарладаг.
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-800/80 space-y-4">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span>Гэрлийн төлөв: <span id="lighting-status-val" class="text-rose-400 font-bold">Зөвхөн Зурах гэрэлтэй</span></span>
+                        </div>
+                        
+                        <div class="relative h-28 bg-black/60 rounded-lg flex items-center justify-center overflow-hidden border border-white/5">
+                            <div class="absolute w-12 h-12 bg-slate-700 text-slate-300 border border-slate-600 rounded-full flex items-center justify-center text-[9px] font-bold">SUBJECT</div>
+                            
+                            <div id="map-key-beam" class="absolute top-2 left-6 w-20 h-20 bg-amber-500/20 rounded-full blur-sm" style="clip-path: polygon(0 0, 100% 70%, 40% 100%);"></div>
+                            <span class="absolute top-2 left-6 text-[8px] font-bold text-amber-400">KEY</span>
+
+                            <div id="map-fill-beam" class="absolute top-2 right-6 w-20 h-20 bg-indigo-500/20 rounded-full blur-sm hidden" style="clip-path: polygon(100% 0, 0 70%, 60% 100%);"></div>
+                            <span class="absolute top-2 right-6 text-[8px] font-bold text-indigo-400">FILL</span>
+
+                            <div id="map-back-beam" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-16 h-16 bg-rose-500/25 rounded-full blur-sm hidden" style="clip-path: polygon(50% 100%, 0 0, 100% 0);"></div>
+                            <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-rose-400">BACK</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="toggleLightMap('key')" id="l-btn-key" class="py-1.5 bg-amber-600 text-white rounded-lg text-[10px] font-bold">Key Light</button>
+                            <button onclick="toggleLightMap('fill')" id="l-btn-fill" class="py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold">Fill Light</button>
+                            <button onclick="toggleLightMap('back')" id="l-btn-back" class="py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold">Back Light</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between space-y-4 lg:col-span-2">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="p-2.5 bg-purple-500/10 text-purple-400 rounded-xl"><i data-lucide="shapes" class="w-6 h-6"></i></span>
+                            <span class="text-xs font-bold text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2.5 py-1 rounded-full">Зохиомж ба Хараа</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Гештальт сэтгэл зүй ба Фигур-Фон</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            Бид дэлхий ертөнцийг харахдаа тархиараа эмх цэгцтэй хүлээж авдаг. "Figure-Ground" онолоор хөрөг зураг дахь объектыг арын фоноос ялгаруулах нь зургийн уншигдах хурдыг нэмэгдүүлдэг.[8, 7] Доорх зураг руу хулганаа аваачин туршиж үзээрэй.
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-5 rounded-xl border border-gray-800/80 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-bold text-white">Рубины Ваар (Vase Illusion)</h4>
+                            <p class="text-xs text-gray-400 leading-relaxed">
+                                Маусыг баруун талын зураг руу ойртуулахад танд Цагаан Ваар уу, эсвэл хоёр хүний Хажуу Профайл уу гэдэг нь ээлжлэн харагдах болно. Тархи нэг дор зөвхөн нэг дүрсийг хүлээж авдаг.
+                            </p>
+                        </div>
+
+                        <div class="relative h-32 bg-indigo-950/20 rounded-xl border border-white/5 flex items-center justify-center group cursor-pointer overflow-hidden">
+                            <svg class="w-32 h-32 text-indigo-500 transition-all duration-500 group-hover:text-amber-500" viewBox="0 0 100 100" fill="currentColor">
+                                <path d="M 10,10 L 40,10 C 35,30 45,40 40,60 C 30,75 35,90 10,90 Z" />
+                                <path d="M 90,10 L 60,10 C 65,30 55,40 60,60 C 70,75 65,90 90,90 Z" />
+                                <path d="M 42,10 L 58,10 C 51,35 51,55 58,60 C 53,75 58,90 42,90 Z" class="text-white" />
+                            </svg>
+                            <span class="absolute bottom-2 text-[10px] font-mono text-gray-400">Group-hover: Профайлууд тодорно</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bg-gradient-to-r from-indigo-900 to-indigo-950 border border-indigo-700/30 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h3 class="text-lg font-bold text-white">Суралцаж дууссан бол өөрийгөө сориорой!</h3>
+                    <p class="text-xs text-indigo-200">Дээрх гэрэл зургийн физик ба фокусын онолын мэдлэгээ шалгаад +500 XP авцгаая.</p>
+                </div>
+                <button onclick="switchSection('quiz')" class="py-3 px-6 bg-white hover:bg-gray-200 text-indigo-950 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-lg shrink-0">
+                    <span>ШАЛГАЛТ ЭХЛЭХ</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-950"></i>
+                </button>
+            </div>
+        </section>
+
+        <section id="section-quiz" class="space-y-6 hidden">
+            <div class="border-b border-gray-800 pb-4">
+                <h2 class="text-xl font-bold text-white">Онол Бататгах Шалгалтын хэсэг</h2>
+                <p class="text-sm text-gray-400 mt-1">Онолын дагуу тохиолдлуудад зөв дүн шинжилгээ хийж, товчлуурыг сонгоно уу.</p>
+            </div>
+
+            <div class="bg-gray-950 border border-gray-800 rounded-2xl p-6 md:p-8 max-w-3xl mx-auto space-y-6">
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span id="quiz-question-number" class="font-mono">Асуулт: 1 / 5</span>
+                    <span id="quiz-accumulated-xp" class="text-emerald-400 font-bold">Олсон оноо: 0 XP</span>
+                </div>
+                <div class="w-full bg-gray-900 h-2 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 id="quiz-question-text" class="text-base md:text-lg font-bold text-white leading-relaxed">
+                        Асуулт ачаалж байна...
+                    </h3>
+                </div>
+
+                <div id="quiz-options-container" class="grid grid-cols-1 gap-3">
+                    </div>
+
+                <div id="quiz-explanation-box" class="hidden p-4 rounded-xl text-xs leading-relaxed border transition-all">
+                    </div>
+
+                <div class="flex justify-end">
+                    <button id="quiz-next-btn" onclick="handleQuizNext()" disabled class="py-3 px-6 bg-gray-800 text-gray-500 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-not-allowed">
+                        <span>Дараагийн асуулт</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-sim" class="grid grid-cols-1 lg:grid-cols-12 gap-6 hidden">
+            
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <div class="relative bg-black rounded-2xl overflow-hidden aspect-video w-full border-2 border-gray-800 shadow-2xl">
+                    
+                    <div id="canvas-bg" class="absolute inset-0 transition-all duration-500" style="background-color: #101b2a;"></div>
+                    
+                    <div id="bokeh-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+                    <div id="rim-light-layer" class="absolute inset-0 mix-blend-screen opacity-0 transition-all duration-500 pointer-events-none"></div>
+                    <div id="key-light-layer" class="absolute inset-0 mix-blend-overlay opacity-50 transition-all duration-500 pointer-events-none" style="background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.8) 0%, rgba(0,0,0,0) 60%);"></div>
+                    <div id="fill-light-layer" class="absolute inset-0 mix-blend-plus-lighter opacity-30 transition-all duration-500 pointer-events-none" style="background: radial-gradient(circle at 75% 65%, rgba(255,255,255,0.4) 0%, rgba(0,0,0,0) 80%);"></div>
+
+                    <div id="subject-container" class="absolute inset-0 flex items-center justify-center transition-all duration-500">
+                        <div id="subject-portrait" class="relative w-48 h-48 rounded-full bg-red-400 shadow-inner flex items-center justify-center overflow-hidden transition-all duration-300">
+                            <div id="face-shadow" class="absolute inset-0 bg-black/40 transition-all duration-300" style="clip-path: polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%);"></div>
+                            <div id="face-nose" class="absolute w-6 h-12 bg-white/20 rounded-full left-1/2 top-1/3 -translate-x-1/2 transition-all duration-300"></div>
+                            <div class="absolute bottom-4 text-xs font-semibold tracking-widest text-slate-900 bg-white/40 px-2 py-0.5 rounded-full">OBJECT</div>
+                        </div>
+                    </div>
+
+                    <div id="iso-noise" class="absolute inset-0 opacity-0 pointer-events-none mix-blend-overlay transition-opacity duration-300" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noise%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%224%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noise)%22/%3E%3C/svg%3E');"></div>
+                    <div id="exposure-filter" class="absolute inset-0 pointer-events-none transition-all duration-200" style="background-color: rgba(0,0,0,0);"></div>
+
+                    <div id="grid-lines" class="absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-0 transition-opacity duration-300 pointer-events-none">
+                        <div class="border-b border-r border-white/20"></div>
+                        <div class="border-b border-r border-white/20"></div>
+                        <div class="border-b border-white/20"></div>
+                        <div class="border-b border-r border-white/20"></div>
+                        <div class="border-b border-r border-white/20"></div>
+                        <div class="border-b border-white/20"></div>
+                        <div class="border-r border-white/20"></div>
+                        <div class="border-r border-white/20"></div>
+                        <div></div>
+                    </div>
+
+                    <div class="absolute bottom-4 left-4 right-4 flex justify-between items-center text-xs text-white/80 font-mono bg-black/75 backdrop-blur-md px-3 py-2 rounded-lg border border-white/10">
+                        <div class="flex gap-4">
+                            <span>1/125s</span>
+                            <span id="meter-aperture">f/2.8</span>
+                            <span class="font-bold text-indigo-400">ISO 400</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span id="focus-status-badge" class="px-2 py-0.5 rounded text-[10px] bg-indigo-500/20 text-indigo-400 font-sans border border-indigo-500/30">MF STATUS: OK</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="toggleGrid()" class="py-2.5 px-3 bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-xl text-xs flex items-center justify-center gap-2 transition font-medium">
+                        <i data-lucide="grid" class="w-4 h-4 text-blue-400"></i>
+                        <span>Гуравны дүрэм</span>
+                    </button>
+                    <button id="peaking-toggle-btn" onclick="togglePeaking()" class="py-2.5 px-3 bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-xl text-xs flex items-center justify-center gap-2 transition font-medium">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Focus Peaking</span>
+                    </button>
+                    <button onclick="triggerSimShutter()" class="py-2.5 px-4 bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 rounded-xl text-xs font-bold flex items-center justify-center gap-2 text-white shadow-lg active:scale-95 transition-all">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <span>ЗУРАГ ДАРАХ</span>
+                    </button>
+                </div>
+
+                <div class="bg-gray-950 border border-gray-800 p-4 rounded-xl">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        Симуляторын Оптик Дүн Шинжилгээ
+                    </h3>
+                    <p id="theory-live-text" class="text-xs text-gray-400 leading-relaxed">
+                        Тохиргоог өөрчилж линзний оптик физик хэрхэн өөрчлөгдөхийг ажиглана уу.
+                    </p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-4 bg-gray-950 border border-gray-800 rounded-2xl p-5 justify-between min-h-[420px]">
+                
+                <div class="space-y-6">
+                    <div class="border-b border-gray-800 pb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="scan" class="w-5 h-5 text-indigo-400"></i>
+                            Камерны Слайдер Навигаци
+                        </h2>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-gray-300 block">Фокусын горим (Focus Mode):</label>
+                        <div class="grid grid-cols-3 gap-1 bg-gray-900 p-1 rounded-lg border border-gray-800">
+                            <button id="fmode-afs" onclick="setFocusMode('afs')" class="py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white">AF-S</button>
+                            <button id="fmode-afc" onclick="setFocusMode('afc')" class="py-1.5 text-xs font-bold rounded-md text-gray-400 hover:text-white">AF-C</button>
+                            <button id="fmode-mf" onclick="setFocusMode('mf')" class="py-1.5 text-xs font-bold rounded-md text-gray-400 hover:text-white">MF (Гар)</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-gray-300 flex items-center gap-1">
+                                <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-400"></i>
+                                Фокуслах цэг (Focus Distance)
+                            </span>
+                            <span id="label-focus-dist" class="font-mono bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">Ойр (Subject)</span>
+                        </div>
+                        <input type="range" id="input-focus-dist" min="0" max="2" step="1" value="0" class="w-full cursor-pointer" oninput="updateSimulation()">
+                        <div class="flex justify-between text-[10px] text-gray-500">
+                            <span>Урд тал (Subject)</span>
+                            <span>Гол хэсэг</span>
+                            <span>Арын фон (Infinity)</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-gray-300 flex items-center gap-1">
+                                <i data-lucide="aperture" class="w-4 h-4 text-emerald-400"></i>
+                                Диафрагм (f-тоо / ГРИП)
+                            </span>
+                            <span id="label-aperture" class="font-mono bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">f/2.8</span>
+                        </div>
+                        <input type="range" id="input-aperture" min="0" max="5" step="1" value="1" class="w-full cursor-pointer" oninput="updateSimulation()">
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-gray-300 flex items-center gap-1">
+                                <i data-lucide="palette" class="w-4 h-4 text-rose-400"></i>
+                                Өнгөний зохицол (Color Harmonies)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setSimColorScheme('complementary')" id="cbtn-comp" class="py-2 bg-rose-600/10 border border-rose-500/40 text-rose-400 rounded-xl text-xs font-bold transition">Complementary [11]</button>
+                            <button onclick="setSimColorScheme('monochromatic')" id="cbtn-mono" class="py-2 bg-gray-900 border border-gray-800 text-gray-400 rounded-xl text-xs font-bold transition">Monochromatic [11]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-gray-800">
+                    <div class="bg-indigo-950/30 border border-indigo-500/20 p-4 rounded-xl">
+                        <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block mb-1">ГАР ФОКУСЫН ТУРШИЛТ</span>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Фокусын горимыг <strong>MF (Гар)</strong> болгож, <strong>Focus Peaking</strong>-ийг идэвхжүүлнэ үү. Слайдерыг хөдөлгөж, хөрөг объект дээр тод неон хүрээ (Peaking) хэрхэн идэвхжихийг бодитоор хараарай!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <div id="quiz-success-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-950 border border-gray-800 max-w-md w-full rounded-2xl p-6 text-center shadow-2xl relative overflow-hidden">
+            <div class="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-emerald-500/25">
+                <i data-lucide="party-popper" class="w-8 h-8 animate-bounce"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Шалгалтаа Амжилттай Өглөө!</h3>
+            <p id="quiz-modal-desc" class="text-sm text-gray-400 mb-6 leading-relaxed">
+                Та гэрэл зургийн фокус болон оптик физикийн шалгалтад маш сайн дүн үзүүллээ.
+            </p>
+            <button onclick="closeQuizModalAndSimulate()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/20 transition active:scale-95 flex items-center justify-center gap-2">
+                <span>Одоо симулятор дээр туршиж үзэх</span>
+                <i data-lucide="play" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Дүрсийг аюулгүй ачаалах туслах функц.
+        // Хэрэв Lucide CDN ачаалагдаагүй бол алдаа гаргахгүйгээр алгасна
+        // (ингэснээр иконын алдаанаас болж бүх програм унтрахаас сэргийлнэ).
+        function renderIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn('Lucide icons ачаалагдсангүй:', e);
+            }
+        }
+
+        // Дүрснүүдийг ачааллах
+        renderIcons();
+
+        // СЕКЦ СОЛИХ ЛОГИК
+        function switchSection(sectName) {
+            const sections = ['learn', 'quiz', 'sim'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                document.getElementById(`nav-${s}`).className = "py-3 px-4 text-sm font-bold rounded-xl transition-all text-gray-400 hover:text-white hover:bg-gray-900";
+            });
+
+            document.getElementById(`section-${sectName}`).classList.remove('hidden');
+            document.getElementById(`nav-${sectName}`).className = "py-3 px-4 text-sm font-bold rounded-xl transition-all text-white bg-indigo-600 shadow-md";
+
+            if (sectName === 'sim') {
+                updateSimulation();
+            }
+        }
+
+        // ==========================================
+        // СУРАЛЦАХ ОНОЛЫН ТАБЫН ИНТЕРАКТИВ ЛОГИКУУД
+        // ==========================================
+
+        // 1. Диафрагм ба ГРИП
+        function changeLearnAperture() {
+            const idx = parseInt(document.getElementById('learn-ap-slider').value);
+            const apValues = ["f/1.4", "f/2.8", "f/5.6", "f/11", "f/16"];
+            const dofStates = [
+                "Маш нимгэн (Хөрөг зурагт төгс)",
+                "Нимгэн (Объект тод, ар тал зөөлөн)",
+                "Дундаж (Олон хүмүүст тохиромжтой)",
+                "Гүн (Ландшафт зураг авахад тохиромжтой)",
+                "Маш гүн (Урд болон арын уулс бүгд тод)"
+            ];
+            
+            // Текстийг шинэчлэх
+            document.getElementById('optics-ap-val').innerText = apValues[idx];
+            document.getElementById('optics-dof-val').innerText = dofStates[idx];
+
+            // SVG дүрслэлийг удирдах
+            const bladeTop = document.getElementById('blade-top');
+            const bladeBottom = document.getElementById('blade-bottom');
+            const rayTop = document.getElementById('light-ray-top');
+            const rayBottom = document.getElementById('light-ray-bottom');
+
+            // Диафрагм хаагдах үед ирмэгүүд гол руу ойртож гэрэл нарийсна
+            const gap = 10 + (idx * 12); // f/1.4 -> 10px, f/16 -> 58px
+            bladeTop.setAttribute('y2', gap);
+            bladeBottom.setAttribute('y2', 100 - gap);
+
+            // Гэрлийн цацрагийн зураглалыг өөрчлөх
+            rayTop.setAttribute('stroke-width', (5 - idx).toString());
+            rayBottom.setAttribute('stroke-width', (5 - idx).toString());
+        }
+
+        // 2. Хөшигний хурд
+        function changeLearnShutter() {
+            const idx = parseInt(document.getElementById('learn-shutter-slider').value);
+            const speeds = ["1/2s", "1/125s", "1/2000s"];
+            const blurStates = [
+                "Бүрэлзсэн (Motion Blur)",
+                "Ердийн (Хүний алхааг тод авна)",
+                "Царцаасан (Хурдан хөдөлгөөнийг тод барина)"
+            ];
+
+            document.getElementById('shutter-speed-val').innerText = speeds[idx];
+            document.getElementById('shutter-blur-val').innerText = blurStates[idx];
+        }
+
+        function triggerShutterExperiment() {
+            const idx = parseInt(document.getElementById('learn-shutter-slider').value);
+            const ball = document.getElementById('shutter-ball');
+            const streak = document.getElementById('shutter-streak');
+
+            // Reset
+            ball.classList.remove('animate-roll');
+            void ball.offsetWidth; // trigger reflow
+            streak.classList.add('hidden');
+
+            // Анимейшн эхлэх
+            ball.classList.add('animate-roll');
+
+            if (idx === 0) {
+                // Удаан хөшигний хурд: Бүрэлзэлтийг зурж харуулна
+                streak.className = "absolute left-4 h-8 bg-emerald-500/25 rounded-full";
+                streak.style.width = "70%";
+                setTimeout(() => streak.classList.remove('hidden'), 100);
+            } else if (idx === 1) {
+                // Дундаж хурд
+                streak.className = "absolute left-20 h-8 bg-emerald-500/10 rounded-full";
+                streak.style.width = "20%";
+                setTimeout(() => streak.classList.remove('hidden'), 300);
+            } else {
+                // Маш хурдан: Юу ч бүрэлзэхгүй
+                streak.classList.add('hidden');
+            }
+        }
+
+        // 3. Автомат фокусын систем (AF-S vs AF-C)
+        let trackingInterval;
+        function setLearnFocusMode(mode) {
+            const modes = ['afs', 'afc', 'mf'];
+            modes.forEach(m => {
+                document.getElementById(`l-fmode-${m}`).className = "py-1.5 text-xs font-bold rounded-md text-gray-400";
+            });
+            document.getElementById(`l-fmode-${mode}`).className = "py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white";
+
+            const theory = document.getElementById('af-mode-theory-text');
+            const trackingBox = document.getElementById('af-tracking-box');
+            
+            clearInterval(trackingInterval);
+
+            if (mode === 'afs') {
+                theory.innerHTML = "<strong>AF-S (Single) горим:</strong> Эрвээхийг анх хөдөлгөөнгүй байхад фокус түгжсэн тул ногоон хайрцаг нэг байрандаа үлдэнэ. Эрвээхий холдон нисэх үед фокус алдагдаж, бүрэлзэнэ.";
+                trackingBox.style.left = "30px";
+                trackingBox.style.top = "20px";
+                trackingBox.style.borderColor = "#ef4444"; // Улаан буюу фокус алдагдсан
+            } else if (mode === 'afc') {
+                theory.innerHTML = "<strong>AF-C (Continuous) горим:</strong> Камер эрвээхийний хөдөлгөөнийг байнга мэдэрч байна. Ногоон хайрцаг эрвээхийг тасралтгүй дагаж, зургийг ямагт тод гаргана.";
+                trackingBox.style.borderColor = "#10b981"; // Ногоон буюу тод байна
+                
+                // Бодит цагт дагуулах логик
+                trackingInterval = setInterval(() => {
+                    const dot = document.getElementById('af-target-dot');
+                    const rect = dot.getBoundingClientRect();
+                    const containerRect = dot.parentElement.getBoundingClientRect();
+                    const relativeLeft = rect.left - containerRect.left - 8;
+                    const relativeTop = rect.top - containerRect.top - 8;
+
+                    trackingBox.style.left = `${relativeLeft}px`;
+                    trackingBox.style.top = `${relativeTop}px`;
+                }, 80);
+            } else {
+                theory.innerHTML = "<strong>MF (Manual) буюу Гар фокус:</strong> Камерын систем өөрөө фокуслахгүй. Зөвхөн хэрэглэгч та өөрийн гараар дурангийн фокусыг эргүүлж тааруулна.";
+                trackingBox.style.borderColor = "#e2e8f0";
+                trackingBox.style.left = "40%";
+                trackingBox.style.top = "30%";
+            }
+        }
+
+        // 4. Гурван цэгийн гэрэлтүүлгийн зураглал
+        let activeLights = { key: true, fill: false, back: false };
+        function toggleLightMap(lightName) {
+            activeLights[lightName] = !activeLights[lightName];
+            
+            const btn = document.getElementById(`l-btn-${lightName}`);
+            const beam = document.getElementById(`map-${lightName}-beam`);
+
+            if (activeLights[lightName]) {
+                btn.className = `py-1.5 rounded-lg text-[10px] font-bold ${lightName === 'key'? 'bg-amber-600 text-white' : lightName === 'fill'? 'bg-indigo-600 text-white' : 'bg-rose-600 text-white'}`;
+                beam.classList.remove('hidden');
+            } else {
+                btn.className = "py-1.5 bg-gray-800 text-gray-400 rounded-lg text-[10px] font-bold";
+                beam.classList.add('hidden');
+            }
+
+            // Нийт статусыг хэвлэх
+            const statusVal = document.getElementById('lighting-status-val');
+            let actives = [];
+            if (activeLights.key) actives.push("Зурах (Key)");
+            if (activeLights.fill) actives.push("Дүүргэх (Fill)");
+            if (activeLights.back) actives.push("Контур (Back)");
+            statusVal.innerText = actives.length > 0? actives.join(" + ") : "Харанхуй байна";
+        }
+
+
+        // ==========================================
+        // ШАЛГАЛТ (QUIZ) СИСТЕМИЙН ЛОГИК
+        // ==========================================
+
+        // Шалгалтын төлөвийн хувьсагчид (өмнө нь зарлагдаагүй байсныг нэмж зарлав)
+        let currentQuestionIdx = 0;
+        let playerXP = 0;
+        let isAnswerSelected = false;
+
+        const quizQuestions = [
+            {
+                question: "Нисэж буй шувуу эсвэл хурдтай гүйж буй тамирчин зэрэг тасралтгүй хөдөлж буй объектыг хурц тод авахын тулд фокусын аль горимыг сонгох нь зөв вэ?",
+                choices: [
+                    { text: "AF-S (Single) — нэг удаа фокуслаад цоожилно", correct: false },
+                    { text: "AF-C (Continuous) — хөдөлгөөнийг тасралтгүй дагана", correct: true },
+                    { text: "MF (Manual) — гараар фокусаа эргүүлж тааруулна", correct: false }
+                ],
+                explanation: "Зөв хариулт бол AF-C юм. Хөдөлж буй объектын зай тасралтгүй өөрчлөгддөг тул камер шалгагчийг дарах хугацаанд фокусыг байнга дагаж тохируулах шаардлагатай.",
+                xp: 100
+            },
+            {
+                question: "Оптик физикийн хуулиар, линзний диафрагмын f-тоо (F) нь дараах хоёр хэмжигдэхүүний аль харьцаагаар тодорхойлогддог вэ?",
+                choices: [
+                    { text: "Дурангийн голч уртыг (f) нүхний диаметрт (D) харьцуулсан: F = f / D", correct: true },
+                    { text: "Сенсорын талбайг гэрлийн хурдад харьцуулсан харьцаа", correct: false },
+                    { text: "Хөшигний хурдыг ISO мэдрэмжид харьцуулсан харьцаа", correct: false }
+                ],
+                explanation: "Зөв хариулт: Диафрагмын тоог F = f / D гэж тодорхойлно. f-тоо томрох тусам дурангийн нүхний диаметр жижигсэж, бага гэрэл нэвтрүүлнэ.",
+                xp: 150
+            },
+            {
+                question: "Хэт харанхуй, манантай эсвэл нэгэн төрлийн өнгөтэй контраст багатай орчинд автомат фокус (AF) ажиллахгүй төөрвөл ямар арга хэмжээ авах вэ?",
+                choices: [
+                    { text: "ISO-г хамгийн дээд хэмжээ хүртэл өсгөнө", correct: false },
+                    { text: "MF (Гар фокус) руу шилжиж, фокусыг гараар тааруулна", correct: true },
+                    { text: "Диафрагмыг f/22 хүртэл хааж тавина", correct: false }
+                ],
+                explanation: "Зөв хариулт: Контрастгүй эсвэл гэрэл багатай нөхцөлд автомат фокусын датчикууд ажиллахаа больдог. Энэ үед MF (Manual Focus) ашиглан гараар фокусыг тааруулах хэрэгтэй.",
+                xp: 150
+            },
+            {
+                question: "Макро (ойроос өндөр томруулалттай авах) зураг авалтын үед яагаад Гар фокус (MF) ашиглахыг зөвлөдөг вэ?",
+                choices: [
+                    { text: "Макро линз нь автомат фокус огт дэмждэггүй тул", correct: false },
+                    { text: "Ойрын маш жижиг хэсэгт нарийн фокус тааруулахад AF төөрөх магадлалтай бөгөөд ГРИП маш нимгэн байдаг тул", correct: true },
+                    { text: "Энэ үед диафрагм зөвхөн f/22 байх ёстой тул", correct: false }
+                ],
+                explanation: "Зөв хариулт: Макро зургийн ГРИП (DOF) нь маш нимгэн байдаг. Тиймээс автомат фокуст найдалгүй, MF ашиглан хүссэн нарийн цэгээ сонгож тодруулах нь хамгийн оновчтой.",
+                xp: 100
+            },
+            {
+                question: "Зөвхөн алсын уулыг бус, урд байгаа цэцгийг ч мөн давхар тод фокуст багтаахын тулд ямар диафрагм сонгох вэ?",
+                choices: [
+                    { text: "f/1.2 (Нээлттэй диафрагм)", correct: false },
+                    { text: "f/11 эсвэл f/16 (Хаалттай диафрагм)", correct: true },
+                    { text: "f/2.8 (Дундаж диафрагм)", correct: false }
+                ],
+                explanation: "Зөв хариулт бол f/11 эсвэл f/16 юм. Ландшафтын урд болон ар талыг зэрэг тод гаргахад ГРИП-ийг уртасгах (гүн болгох) шаардлагатай бөгөөд үүнд жижиг диафрагм хэрэгтэй.",
+                xp: 150
+            }
+        ];
+
+        function loadQuizQuestion() {
+            isAnswerSelected = false;
+            const q = quizQuestions[currentQuestionIdx];
+            
+            // Текстийг шинэчлэх
+            document.getElementById('quiz-question-number').innerText = `Асуулт: ${currentQuestionIdx + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-question-text').innerText = q.question;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / quizQuestions.length) * 100}%`;
+            
+            // Сонголтуудыг бэлдэх
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+            
+            q.choices.forEach((choice) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 bg-gray-900 border border-gray-800 hover:border-indigo-500 rounded-xl text-left text-sm transition-all text-gray-300 hover:text-white flex justify-between items-center";
+                btn.innerHTML = `
+                    <span>${choice.text}</span>
+                    <i data-lucide="circle" class="w-4 h-4 text-gray-600"></i>
+                `;
+                btn.onclick = () => selectQuizAnswer(btn, choice.correct, q.explanation, q.xp);
+                container.appendChild(btn);
+            });
+
+            // Дараагийн товчийг идэвхгүй болгох
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "py-3 px-6 bg-gray-800 text-gray-500 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-not-allowed";
+
+            // Тайлбарыг нуух
+            document.getElementById('quiz-explanation-box').classList.add('hidden');
+            
+            renderIcons();
+        }
+
+        function selectQuizAnswer(selectedBtn, isCorrect, explanationText, questionXp) {
+            if (isAnswerSelected) return; // Нэг асуултад нэг л удаа хариулна
+            isAnswerSelected = true;
+
+            const container = document.getElementById('quiz-options-container');
+            const buttons = container.querySelectorAll('button');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.className = "w-full p-4 bg-gray-900 border border-gray-800 rounded-xl text-left text-sm text-gray-600 flex justify-between items-center cursor-not-allowed";
+            });
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                selectedBtn.className = "w-full p-4 bg-emerald-950/40 border-2 border-emerald-500 rounded-xl text-left text-sm text-emerald-400 flex justify-between items-center font-bold";
+                selectedBtn.querySelector('i').setAttribute('data-lucide', 'check-circle-2');
+                
+                // Оноо нэмэх
+                playerXP += questionXp;
+                document.getElementById('player-score').innerText = `${playerXP} XP`;
+                document.getElementById('quiz-accumulated-xp').innerText = `Олсон оноо: ${playerXP} XP`;
+
+                expBox.className = "p-4 rounded-xl text-xs leading-relaxed border bg-emerald-950/20 border-emerald-500/30 text-emerald-300";
+                expBox.innerHTML = `<strong>ТИЙМ ЭЭ, ЗӨВ! (+${questionXp} XP)</strong><br>${explanationText}`;
+            } else {
+                selectedBtn.className = "w-full p-4 bg-rose-950/40 border-2 border-rose-500 rounded-xl text-left text-sm text-rose-400 flex justify-between items-center font-bold";
+                selectedBtn.querySelector('i').setAttribute('data-lucide', 'x-circle');
+
+                expBox.className = "p-4 rounded-xl text-xs leading-relaxed border bg-rose-950/20 border-rose-500/30 text-rose-300";
+                expBox.innerHTML = `<strong>УУЧЛААРАЙ, БУРУУ БАЙНА.</strong><br>${explanationText}`;
+            }
+
+            // Дараагийн товчийг идэвхжүүлэх
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "py-3 px-6 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer";
+
+            renderIcons();
+        }
+
+        function handleQuizNext() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                // Шалгалт дууссан
+                document.getElementById('quiz-modal-desc').innerHTML = `Та фокусын онолын сорилтыг амжилттай давж дуусгалаа.<br><br>Нийт цуглуулсан оноо: <strong>${playerXP} XP</strong>!`;
+                document.getElementById('quiz-success-modal').classList.remove('hidden');
+                document.getElementById('quiz-success-modal').classList.add('flex');
+            }
+        }
+
+        function closeQuizModalAndSimulate() {
+            document.getElementById('quiz-success-modal').classList.add('hidden');
+            document.getElementById('quiz-success-modal').classList.remove('flex');
+            // Шалгалтыг эхнээс нь бэлдэх
+            currentQuestionIdx = 0;
+            loadQuizQuestion();
+            // Симулятор луу шилжих
+            switchSection('sim');
+        }
+
+        // Анхны ачааллаар асуултыг бэлдэх
+        loadQuizQuestion();
+
+
+        // ==========================================
+        // БОДИТ СИМУЛЯТОРЫН ЛОГИК
+        // ==========================================
+        
+        let simFocusMode = 'afs'; // afs, afc, mf
+        let simFocusPeaking = false;
+        let simColorScheme = 'complementary'; // complementary, monochromatic
+        let isSimGridVisible = false;
+
+        const simApertures = ["f/1.4", "f/2.8", "f/4.0", "f/8.0", "f/11", "f/16"];
+        const focusDistLabels = ["Урд тал (Subject)", "Гол хэсэг", "Арын фон (Infinity)"];
+        
+        function setFocusMode(mode) {
+            simFocusMode = mode;
+            const modes = ['afs', 'afc', 'mf'];
+            modes.forEach(m => {
+                document.getElementById(`fmode-${m}`).className = "py-1.5 text-xs font-bold rounded-md text-gray-400 hover:text-white";
+            });
+            document.getElementById(`fmode-${mode}`).className = "py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white";
+
+            // Хэрэв AF-S эсвэл AF-C горимыг сонговол фокус автоматаар Урд тал руу тусна
+            if (mode === 'afs' || mode === 'afc') {
+                document.getElementById('input-focus-dist').value = 0; // Тогтмол урд тал
+                document.getElementById('input-focus-dist').disabled = true;
+            } else {
+                document.getElementById('input-focus-dist').disabled = false;
+            }
+
+            updateSimulation();
+        }
+
+        function togglePeaking() {
+            simFocusPeaking = !simFocusPeaking;
+            const btn = document.getElementById('peaking-toggle-btn');
+            if (simFocusPeaking) {
+                btn.className = "py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 rounded-xl text-xs flex items-center justify-center gap-2 text-white transition font-medium";
+            } else {
+                btn.className = "py-2.5 px-3 bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-xl text-xs flex items-center justify-center gap-2 transition font-medium";
+            }
+            updateSimulation();
+        }
+
+        function setSimColorScheme(scheme) {
+            simColorScheme = scheme;
+            document.getElementById('cbtn-comp').className = "py-2 bg-gray-900 border border-gray-800 text-gray-400 rounded-xl text-xs font-bold transition";
+            document.getElementById('cbtn-mono').className = "py-2 bg-gray-900 border border-gray-800 text-gray-400 rounded-xl text-xs font-bold transition";
+            
+            if (scheme === 'complementary') {
+                document.getElementById('cbtn-comp').className = "py-2 bg-rose-600/10 border border-rose-500/40 text-rose-400 rounded-xl text-xs font-bold transition";
+            } else {
+                document.getElementById('cbtn-mono').className = "py-2 bg-slate-600/10 border border-slate-500/40 text-slate-400 rounded-xl text-xs font-bold transition";
+            }
+            updateSimulation();
+        }
+
+        function toggleGrid() {
+            isSimGridVisible = !isSimGridVisible;
+            document.getElementById('grid-lines').style.opacity = isSimGridVisible? "1" : "0";
+        }
+
+        function updateSimulation() {
+            const apIdx = parseInt(document.getElementById('input-aperture').value);
+            const focusDist = parseInt(document.getElementById('input-focus-dist').value); // 0 = Урд, 1 = Гол, 2 = Ар
+
+            // Хаягуудыг шинэчлэх
+            document.getElementById('label-aperture').innerText = simApertures[apIdx];
+            document.getElementById('meter-aperture').innerText = simApertures[apIdx];
+
+            document.getElementById('label-focus-dist').innerText = focusDistLabels[focusDist];
+
+            // 1. БҮРЭЛЗЭЛТ БА БОКЕ-ИЙН ОПТИК ТООЦООЛОЛ (DOF)
+            const portrait = document.getElementById('subject-portrait');
+            const bg = document.getElementById('canvas-bg');
+            const bokehContainer = document.getElementById('bokeh-container');
+            bokehContainer.innerHTML = '';
+
+            // Диафрагм томоор нээгдэх тусам (f/1.4) бүрэлзэлт хүчтэй байна
+            const maxBlurPower = (5 - apIdx) * 3; // f/1.4 үед 15px, f/16 үед 0px
+
+            // Фокус таараагүй үед объект болон фоныг бүрэлзүүлэх
+            if (focusDist === 0) {
+                // Объект дээр фокус орсон (Урд тал)
+                portrait.style.filter = "none";
+                portrait.style.transform = "scale(1)";
+                
+                // Арын фон бүрэлзэх бөгөөд боке үүснэ
+                bg.style.filter = `blur(${maxBlurPower}px)`;
+                
+                const numBokeh = (5 - apIdx) * 6;
+                for (let i = 0; i < numBokeh; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'bokeh-dot';
+                    const size = Math.random() * (60 - apIdx * 10) + 15;
+                    dot.style.width = `${size}px`;
+                    dot.style.height = `${size}px`;
+                    dot.style.left = `${Math.random() * 100}%`;
+                    dot.style.top = `${Math.random() * 100}%`;
+                    dot.style.filter = `blur(${Math.max(1, (5 - apIdx) * 1.5)}px)`;
+                    
+                    if (simColorScheme === 'complementary') {
+                        dot.style.backgroundColor = i % 2 === 0? 'rgba(99, 102, 241, 0.25)' : 'rgba(244, 63, 94, 0.2)';
+                    } else {
+                        dot.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
+                    }
+                    bokehContainer.appendChild(dot);
+                }
+            } else if (focusDist === 2) {
+                // Арын фон дээр фокус орсон (Infinity)
+                bg.style.filter = "none";
+                // Объект бүрэлзэнэ
+                portrait.style.filter = `blur(${maxBlurPower * 1.2}px)`;
+                portrait.style.transform = "scale(0.97)";
+            } else {
+                // Гол хэсэгт фокусласан (Хоёр тал хоёулаа бага зэрэг бүрэлзэнэ)
+                portrait.style.filter = `blur(${maxBlurPower * 0.4}px)`;
+                bg.style.filter = `blur(${maxBlurPower * 0.4}px)`;
+            }
+
+            // 2. FOCUS PEAKING ЭФФЕКТ
+            // Гар фокустай (MF) үед хэрэв peaking асаалттай бөгөөд фокус яг объект (0) дээр орсон бол неон хүрээ асна
+            if (simFocusMode === 'mf' && simFocusPeaking && focusDist === 0) {
+                portrait.classList.add('peaking-active');
+                document.getElementById('focus-status-badge').innerText = "PEAKING ACTIVE";
+                document.getElementById('focus-status-badge').className = "px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400 font-sans border border-emerald-500/30 font-bold";
+            } else {
+                portrait.classList.remove('peaking-active');
+                document.getElementById('focus-status-badge').innerText = `MODE: ${simFocusMode.toUpperCase()}`;
+                document.getElementById('focus-status-badge').className = "px-2 py-0.5 rounded text-[10px] bg-indigo-500/20 text-indigo-400 font-sans border border-indigo-500/30";
+            }
+
+            // 3. ӨНГӨНИЙ ХӨГЛӨЛТ
+            if (simColorScheme === 'complementary') {
+                bg.style.backgroundColor = '#0f172a'; // Гүн цэнхэр фон
+                portrait.style.backgroundColor = '#fb7185'; // Зөөлөн ягаан объект
+            } else {
+                bg.style.backgroundColor = '#334155'; // Саарал фон
+                portrait.style.backgroundColor = '#94a3b8'; // Нэг өнгөт саарал объект
+            }
+
+            // 4. ОНОЛЫН ТАЙЛБАРЫГ ШИНЭЧЛЭХ
+            const theoryText = document.getElementById('theory-live-text');
+            if (simFocusMode === 'mf') {
+                theoryText.innerHTML = `<strong>Гар фокусын горим (MF):</strong> Одоо фокусыг та өөрөө гараар удирдаж байна. Линзний диафрагм нь <span class="text-emerald-400 font-bold">${simApertures[apIdx]}</span> байгаа тул ГРИП (DOF) нь <span class="text-indigo-400 font-bold">${apIdx <= 1? "маш нимгэн" : "илүү гүн"}</span> байна. ${focusDist === 0? "Объект яг фокуст орсон тул маш хурц харагдаж байна." : "Фокус өөр хэсэгт шилжсэн тул объект бүрэлзэж байна."}`;
+            } else {
+                theoryText.innerHTML = `<strong>Автомат фокус (${simFocusMode.toUpperCase()}):</strong> Камер автомат системээр объектыг (Subject) илрүүлэн фокусыг түгжсэн байна. Диафрагм <span class="text-emerald-400 font-bold">${simApertures[apIdx]}</span> үед арын фон гоёмсог бүрсийлттэй харагдана.`;
+            }
+        }
+
+        // ЗУРАГ ДАРАХ ХӨДӨЛГӨӨН (Flash effect)
+        function triggerSimShutter() {
+            const flash = document.createElement('div');
+            flash.className = 'absolute inset-0 bg-white z-50 transition-opacity duration-300';
+            const viewfinder = document.querySelector('.relative.bg-black.rounded-2xl');
+            viewfinder.appendChild(flash);
+            
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 250);
+            }, 40);
+
+            // Түр зуурын баяр хүргэх мессеж
+            alert(`Зураг амжилттай дарагдлаа!\n\nТохиргоо:\n- Диафрагм: ${document.getElementById('label-aperture').innerText}\n- Фокусын зай: ${document.getElementById('label-focus-dist').innerText}\n- Фокусын горим: ${simFocusMode.toUpperCase()}`);
+        }
+
+        // Анхны ачаалалт
+        changeLearnAperture();
+        setLearnFocusMode('afs');
+    </script>
+</body>
+</html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhotoVerse Academy - Интерактив Оптик & Фокус Сургалтын Систем</title>
